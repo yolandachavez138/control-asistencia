@@ -5,7 +5,19 @@
 </style></head><body><main><header><h1>Control de asistencia</h1><p>Entrada y salida del personal</p></header>
 <form id="registro" method="post" autocomplete="off">
 <label>Código de empleado<input name="codigo" id="codigo" placeholder="EMP-001" required pattern="EMP-00[1-7]" autocapitalize="characters" maxlength="7"></label>
-<label>Clave personal<input name="clave" type="password" maxlength="16" minlength="16" required autocomplete="current-password"></label>
+<label>
+    Clave personal
+    <input
+        name="clave"
+        type="password"
+        maxlength="4"
+        minlength="4"
+        inputmode="numeric"
+        pattern="[0-9]{4}"
+        placeholder="Ingrese su clave"
+        required
+        autocomplete="current-password">
+</label>
 <fieldset><legend>Tipo de registro</legend><div class="choices"><label><input type="radio" name="movimiento" value="Entrada" checked> Entrada</label><label><input type="radio" name="movimiento" value="Salida"> Salida</label></div></fieldset>
 <p class="note">La sucursal se determina por tu código. Se solicitará tu ubicación actual, no se hará seguimiento continuo.</p>
 <label class="check"><input type="checkbox" name="aviso" value="SI" required> Confirmo que he leído el aviso y que se registrará mi ubicación, fecha y hora para el control de asistencia de la empresa.</label>
