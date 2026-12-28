@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Asistencia de personal</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#16332e;background:#edf4f1}*{box-sizing:border-box}body{margin:0;padding:24px 16px}main{max-width:460px;margin:0 auto;background:#fff;border-radius:22px;box-shadow:0 12px 35px #143b2812;overflow:hidden}header{padding:30px 26px;background:#174c41;color:white}header p{margin:5px 0 0;color:#c8e5da;font-size:14px}h1{font-size:26px;margin:0}form{padding:26px;display:grid;gap:17px}label{font-weight:650;font-size:14px;display:block}input:not([type=checkbox]){display:block;width:100%;padding:13px;margin-top:6px;border:1px solid #c8d6d1;border-radius:10px;font:inherit}fieldset{border:0;padding:0;margin:0}legend{font-size:14px;font-weight:650;margin-bottom:8px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choices label{border:1px solid #cbd8d3;border-radius:12px;padding:15px;cursor:pointer}.choices label:has(input:checked){background:#e1f4e9;border:2px solid #247755;padding:14px}.check{display:flex;gap:9px;font-weight:400;line-height:1.5;font-size:13px}.check input{align-self:start;margin-top:4px}button{padding:15px;border:0;border-radius:11px;background:#176548;color:white;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}#estado{min-height:20px;font-size:14px;line-height:1.5;margin:0;color:#374b45}.note{font-size:12px;color:#536c64;margin:0;line-height:1.5}footer{padding:0 26px 24px;font-size:12px;color:#60786e}
+</style></head><body><main><header><h1>Control de asistencia</h1><p>Entrada y salida del personal</p></header>
+<form id="registro" method="post" autocomplete="off">
+<label>Código de empleado<input name="codigo" id="codigo" placeholder="EMP-001" required pattern="EMP-00[1-7]" autocapitalize="characters" maxlength="7"></label>
+<label>Clave personal<input name="clave" type="password" maxlength="16" minlength="16" required autocomplete="current-password"></label>
+<fieldset><legend>Tipo de registro</legend><div class="choices"><label><input type="radio" name="movimiento" value="Entrada" checked> Entrada</label><label><input type="radio" name="movimiento" value="Salida"> Salida</label></div></fieldset>
+<p class="note">La sucursal se determina por tu código. Se solicitará tu ubicación actual, no se hará seguimiento continuo.</p>
+<label class="check"><input type="checkbox" name="aviso" value="SI" required> Confirmo que he leído el aviso y que se registrará mi ubicación, fecha y hora para el control de asistencia de la empresa.</label>
+<input type="hidden" name="lat"><input type="hidden" name="lon"><input type="hidden" name="precision">
+<button type="submit" id="boton">Registrar asistencia</button><p id="estado" role="status" aria-live="polite"></p>
+</form><footer>Si no puedes marcar, informa al responsable de tu sucursal.</footer></main>
+<script src="config.js"></script><script>
+const f=document.getElementById('registro'),statusEl=document.getElementById('estado'),btn=document.getElementById('boton');
+const c=document.getElementById('codigo');c.addEventListener('input',()=>c.value=c.value.toUpperCase());
+let choice=new URLSearchParams(location.search).get('mov');if(choice==='salida')f.elements.movimiento.value='Salida';
+f.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL)){statusEl.textContent='El administrador aún no ha conectado el sistema.';return}
+ if(!navigator.geolocation||!window.isSecureContext){statusEl.textContent='Abre el enlace HTTPS en Safari o Chrome y permite la ubicación.';return}
+ btn.disabled=true;statusEl.textContent='Obteniendo ubicación actual…';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  f.elements.lat.value=pos.coords.latitude;f.elements.lon.value=pos.coords.longitude;f.elements.precision.value=pos.coords.accuracy;
+  statusEl.textContent='Enviando registro al servidor…';f.action=API_URL;HTMLFormElement.prototype.submit.call(f);
+ },err=>{btn.disabled=false;statusEl.textContent=err.code===1?'Permite el acceso a la ubicación y vuelve a intentar.':'No se obtuvo la ubicación. Intenta al aire libre o vuelve a intentar.';},{enableHighAccuracy:true,maximumAge:0,timeout:25000});
+});
+window.addEventListener('pageshow',()=>{btn.disabled=false;f.elements.clave.value='';statusEl.textContent='';});
+</script></body></html>
